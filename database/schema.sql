@@ -25,5 +25,15 @@ create policy "Allow public read"
   to anon
   using (true);
 
--- 메인 화면의 실시간 카운팅 배너를 위해 Realtime 발행에 테이블 추가
-alter publication supabase_realtime add table public.mbti_results;
+-- 메인 화면의 실시간 카운팅 배너를 위해 Realtime 발행에 테이블 추가 (재실행해도 안전하도록 존재 여부 확인)
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'mbti_results'
+  ) then
+    alter publication supabase_realtime add table public.mbti_results;
+  end if;
+end $$;
